@@ -16,14 +16,25 @@
         "com.apple.developer.kernel.increased-memory-limit": true
       },
       "infoPlist": {
-        "LSApplicationQueriesSchemes": ["maps", "whatsapp", "youtube", "spotify", "tel", "sms", "mailto"],
+        "LSApplicationQueriesSchemes": [
+          "maps",
+          "whatsapp",
+          "youtube",
+          "spotify",
+          "tel",
+          "sms",
+          "mailto"
+        ],
         "ITSAppUsesNonExemptEncryption": false
       }
     },
     "android": {
       "package": "com.kor.asistan",
       "allowBackup": false,
-      "permissions": ["android.permission.RECORD_AUDIO", "android.permission.POST_NOTIFICATIONS"],
+      "permissions": [
+        "android.permission.RECORD_AUDIO",
+        "android.permission.POST_NOTIFICATIONS"
+      ],
       "blockedPermissions": [
         "android.permission.READ_EXTERNAL_STORAGE",
         "android.permission.WRITE_EXTERNAL_STORAGE",
@@ -36,8 +47,19 @@
       }
     },
     "plugins": [
-      ["expo-router", { "root": "./src/app" }],
-      ["expo-sqlite", { "enableFTS": true }],
+      "./plugins/with-local-only",
+      [
+        "expo-router",
+        {
+          "root": "./src/app"
+        }
+      ],
+      [
+        "expo-sqlite",
+        {
+          "enableFTS": true
+        }
+      ],
       [
         "expo-audio",
         {
@@ -46,14 +68,39 @@
           "enableBackgroundRecording": false
         }
       ],
-      ["expo-notifications", { "color": "#FF2A2A", "icon": "./assets/notification-icon.png" }],
-      ["expo-splash-screen", { "image": "./assets/splash-icon.png", "imageWidth": 220, "backgroundColor": "#07080A" }],
+      [
+        "expo-notifications",
+        {
+          "color": "#FF2A2A",
+          "icon": "./assets/notification-icon.png"
+        }
+      ],
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/splash-icon.png",
+          "imageWidth": 220,
+          "backgroundColor": "#07080A"
+        }
+      ],
       [
         "expo-build-properties",
-        { "android": { "minSdkVersion": 26, "buildArchs": ["arm64-v8a", "x86_64"] } }
+        {
+          "android": {
+            "minSdkVersion": 26,
+            "buildArchs": [
+              "arm64-v8a",
+              "x86_64"
+            ],
+            "enableMinifyInReleaseBuilds": false
+          }
+        }
       ],
-      "@kesha-antonov/react-native-background-downloader"
+      "@kesha-antonov/react-native-background-downloader",
+      "expo-asset"
     ],
-    "experiments": { "typedRoutes": true }
+    "experiments": {
+      "typedRoutes": true
+    }
   }
 }

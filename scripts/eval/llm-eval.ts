@@ -5,8 +5,8 @@
 import { spawn } from 'node:child_process';
 import { compileJsonSchemaConstraints } from '../../node_modules/react-native-executorch/src/extensions/llm/utils/json/constraints';
 import { renderSystem, renderTurns, stripThinking } from '../../src/core/chatml';
-import { detectMood, GENTLE_PROMPT, PERSONA_EXAMPLES, PERSONA_PROMPT } from '../../src/core/persona';
-import { CHAT_SAMPLING, correctFalseClaims, isLooping, tidyReply } from '../../src/core/reply';
+import { detectMood, GENTLE_REPLY, IDENTITY_REPLY, PERSONA_EXAMPLES, PERSONA_PROMPT } from '../../src/core/persona';
+import { CHAT_SAMPLING, correctFalseClaims, isIdentityQuestion, isLooping, isStatusQuestion, tidyReply } from '../../src/core/reply';
 import { makePlan, type JsonGenerator } from '../../src/core/planner';
 import type { ToolName } from '../../src/core/tools';
 
@@ -133,9 +133,10 @@ const CHAT = ['Merhaba, sen kimsin?', 'İnsanlar neden işlerini erteler?', 'Bug
     const system = renderSystem(PERSONA_PROMPT);
     console.log('sistem istemi belirteci:', (await call({ op: 'count', text: system })).toString(), 'karakter/belirteç:', (system.length / Number((await call({ op: 'count', text: system })).toString())).toFixed(2));
     for (const q of CHAT) {
-      const gentle = detectMood(q) === 'gentle';
-      const prompt = gentle ? renderSystem(GENTLE_PROMPT) + renderTurns([{ role: 'user', content: q }]) : system + renderTurns([...PERSONA_EXAMPLES, { role: 'user', content: q }]);
-      console.log(`\n> ${q}\n${await chat(prompt)}`);
+      // Uygulamada bu tür soru modele gitmez.
+      const fixed = detectMood(q) === 'gentle' ? GENTLE_REPLY : isIdentityQuestion(q) ? IDENTITY_REPLY : isStatusQuestion(q) ? '(işlem kayıtlarından yanıtlanır)' : null;
+      const prompt = system + renderTurns([...PERSONA_EXAMPLES, { role: 'user', content: q }]);
+      console.log(`\n> ${q}\n${fixed ?? (await chat(prompt))}`);
     }
   } else {
     const cache = new Map<string, Awaited<ReturnType<typeof compileJsonSchemaConstraints>>>();

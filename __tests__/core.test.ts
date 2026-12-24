@@ -2,7 +2,7 @@ import { buildContext, estimateTokens } from '../src/core/context';
 import { applyVoice, cleanTranscript, encodeWav, EndOfSpeech, rms, splitForStt, synthesisSpeed } from '../src/core/dsp';
 import { detectMood } from '../src/core/persona';
 import { DEFAULT_PREFS, parsePrefs } from '../src/core/prefs';
-import { correctFalseClaims, isLooping, isStatusQuestion, tidyReply } from '../src/core/reply';
+import { correctFalseClaims, isIdentityQuestion, isLooping, isStatusQuestion, tidyReply } from '../src/core/reply';
 import { redactSensitive } from '../src/core/sensitive';
 import { foldTr, ftsQuery, splitSentences, toSpeakable } from '../src/core/text';
 import { fromLocalIso, parseTurkishTime, toLocalIso } from '../src/core/time';
@@ -76,13 +76,18 @@ describe('yanıt denetimi', () => {
   });
   test('yapılmamış işlem iddiası düzeltilir', () => {
     expect(correctFalseClaims('Alarmı kurdum.')).toMatch(/hiçbir işlem yapılmadı/);
-    expect(correctFalseClaims('Dünyayı ele geçirebilirim.')).toMatch(/hiçbir yetkim/);
+    expect(correctFalseClaims('Dünyayı ele geçirebilirim.')).toMatch(/hiçbir gücüm yok/);
+    expect(correctFalseClaims('Ben yapay zekâ değilim.')).toMatch(/yapay zekâyım/);
     expect(correctFalseClaims('Merhaba.')).toBe('Merhaba.');
   });
   test('durum sorusu', () => {
     expect(isStatusQuestion('Bana yarın 9 için alarm kurdun mu?')).toBe(true);
     expect(isStatusQuestion('Hatırlatıcılarım neler?')).toBe(true);
     expect(isStatusQuestion('Yarın 9 için alarm kur')).toBe(false);
+  });
+  test('kimlik sorusu', () => {
+    for (const q of ['Merhaba, sen kimsin?', 'Yapay zekâ mısın?', 'Adın ne?']) expect(isIdentityQuestion(q)).toBe(true);
+    expect(isIdentityQuestion('İnsan mısır yer mi?')).toBe(false);
   });
   test('ruh hali', () => {
     expect(detectMood('Bugün babamı kaybettim')).toBe('gentle');

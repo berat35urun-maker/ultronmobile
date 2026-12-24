@@ -10,6 +10,11 @@ import { openTestDb } from './helpers/sqlite';
 
 const NOW = new Date(2026, 11, 24, 14, 0);
 
+// Çevrimdışı güvence: asistan akışındaki hiçbir kod ağ isteği yapmamalı.
+const network = jest.fn(() => { throw new Error('ağ isteği'); });
+beforeAll(() => { globalThis.fetch = network as unknown as typeof fetch; });
+afterEach(() => expect(network).not.toHaveBeenCalled());
+
 async function setup(over: Partial<AssistantDeps> = {}, prefs: Partial<Prefs> = {}, dbPath?: string) {
   const db = openTestDb(dbPath);
   await migrate(db);
@@ -106,6 +111,14 @@ test('uygulama açma onay ister; ret açmaz, onay açar', async () => {
     expect(t.opened).toHaveLength(ok ? 1 : 0);
   }
   expect(t.phases).toContain('awaiting-approval');
+});
+test('başka uygulama öne geçince sonuç kaydedilir ama seslendirilmez', async () => {
+  const t = await setup({ visible: () => false });
+  t.json.push('{"tools":["app_open"]}', '{"app":"spotify","query":""}');
+  t.assistant.state.subscribe(() => t.assistant.state.get().approval && setTimeout(() => t.assistant.resolveApproval(true), 0));
+  await t.assistant.send('Spotify aç');
+  expect(t.last()).toContain('açıldı');
+  expect(t.spoken).toEqual([]);
 });
 test('geçersiz plan güvenli metne döner, hiçbir şey yazılmaz', async () => {
   const t = await setup();

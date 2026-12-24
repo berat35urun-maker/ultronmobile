@@ -37,7 +37,7 @@ async function start(): Promise<App> {
   const llm = new LlmService(store, packs, prefs.get, (ram) => {
     if (shouldUnloadStt(ram)) stt.unload();
   });
-  const assistant = new Assistant({ store, llm, stt, tts, reminders, handlers: createToolHandlers(store, system), prefs: prefs.get });
+  const assistant = new Assistant({ store, llm, stt, tts, reminders, handlers: createToolHandlers(store, system), prefs: prefs.get, visible: () => AppState.currentState !== 'background' });
 
   // Çökme sonrası kalmış geçici ses dosyaları.
   for (const f of new Directory(Paths.cache).list()) if (f instanceof File && f.name.startsWith('kor-tts-')) f.delete();
@@ -48,8 +48,9 @@ async function start(): Promise<App> {
     llm.unload();
   });
   AppState.addEventListener('change', (state) => {
-    // Arka planda mikrofon ve üretim sürmez.
-    if (state === 'background' && assistant.busy) void assistant.stop();
+    // Arka planda mikrofon ve üretim sürmez. Yürütülen görev kesilmez: uygulama açma işlemi zaten bizi arka plana alır.
+    const { phase } = assistant.state.get();
+    if (state === 'background' && assistant.busy && phase !== 'executing') void assistant.stop();
   });
 
   const crashed = await llm.recoverFromCrash();

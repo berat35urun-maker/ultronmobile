@@ -44,3 +44,6 @@ yarn-error.*
 *.pte
 *.onnx
 *.tar.bz2
+
+# local module build output
+modules/*/android/build/

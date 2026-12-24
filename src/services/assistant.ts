@@ -2,10 +2,10 @@ import type { ChatMessage } from '../core/chatml';
 import { buildContext } from '../core/context';
 import { describeReport, executePlan, type StepState, type ToolHandlers } from '../core/executor';
 import { Observable } from '../core/observable';
-import { CRISIS_REPLY, detectMood, GENTLE_PROMPT, GENTLE_REPLY, PERSONA_EXAMPLES, PERSONA_LINES, PERSONA_PROMPT } from '../core/persona';
+import { CRISIS_REPLY, detectMood, GENTLE_PROMPT, GENTLE_REPLY, IDENTITY_REPLY, PERSONA_EXAMPLES, PERSONA_LINES, PERSONA_PROMPT } from '../core/persona';
 import { makePlan, type JsonGenerator, type PlanStep } from '../core/planner';
 import type { Prefs } from '../core/prefs';
-import { CHAT_SAMPLING, correctFalseClaims, isStatusQuestion, tidyReply } from '../core/reply';
+import { CHAT_SAMPLING, correctFalseClaims, isIdentityQuestion, isStatusQuestion, tidyReply } from '../core/reply';
 import { toSpeakable } from '../core/text';
 import { formatDateTr } from '../core/time';
 import type { Store } from './db';
@@ -61,6 +61,8 @@ export interface AssistantDeps {
   handlers: ToolHandlers;
   prefs: () => Prefs;
   now?: () => Date;
+  /** Uygulama arka plandaysa yanıt seslendirilmez. */
+  visible?: () => boolean;
 }
 
 const EMPTY = { conversationId: null, messages: [], draft: '', steps: [], approval: null, notice: null } as const;
@@ -196,7 +198,8 @@ export class Assistant {
     if (mood === 'gentle') {
       intensity = Math.min(intensity, 0.2);
       reply = history.some((m) => m.content === GENTLE_REPLY) ? await this.chat(input, history, true, signal) : GENTLE_REPLY;
-    } else if (isStatusQuestion(input)) reply = await this.statusReply();
+    } else if (isIdentityQuestion(input)) reply = IDENTITY_REPLY;
+    else if (isStatusQuestion(input)) reply = await this.statusReply();
     else reply = (await this.command(input, signal)) ?? (await this.chat(input, history, false, signal));
 
     if (!reply) return;
@@ -283,7 +286,7 @@ export class Assistant {
 
   private async speak(text: string, intensity: number, signal: AbortSignal, force = false): Promise<void> {
     const { voiceReplies, speed } = this.deps.prefs();
-    if ((!voiceReplies && !force) || signal.aborted) return;
+    if ((!voiceReplies && !force) || signal.aborted || this.deps.visible?.() === false) return;
     this.state.set({ phase: 'speaking' });
     try {
       await this.deps.tts.speak(toSpeakable(text), { speed, intensity, onLevel: this.setLevel, signal });

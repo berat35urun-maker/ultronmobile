@@ -98,6 +98,8 @@ export function snapToSource(value: string, input: string): string {
   const folded = foldTr(input);
   return value.replace(/[\p{L}\p{N}]+/gu, (word) => {
     const w = foldTr(word);
+    const same = source.find((s) => foldTr(s) === w);
+    if (same) return same;
     if (w.length < 6 || folded.includes(w)) return word;
     return source.find((s) => foldTr(s).slice(0, 6) === w.slice(0, 6)) ?? word;
   });
@@ -126,6 +128,15 @@ const CONTENT_FIELDS: Partial<Record<ToolName, string>> = { note_create: 'body',
 /** Kullanıcının sözünün birebir korunması gereken yerler. */
 const VERBATIM = new Set<ToolName>(['note_create', 'task_add']);
 
+/** Arama sorgusu bozuksa kullanıcının cümlesinden konu sözcükleri alınır; arama yan etkisiz olduğu için güvenlidir. */
+function searchTopic(input: string): string {
+  return input
+    .split(/[^\p{L}\p{N}]+/u)
+    .filter((w) => !/^(not(u|um|umu|lar\w*)?|tum|hepsi\w*|hakkinda|ilgili|ile|ne|neler|var|mi|bana|lutfen|bul|ara|goster|listele|getir|oku|soyle|bak)?$/.test(foldTr(w)))
+    .join(' ')
+    .slice(0, 80);
+}
+
 function groundArgs(tool: ToolName, args: Record<string, unknown>, input: string): Record<string, unknown> {
   const out = { ...args };
   const content = CONTENT_FIELDS[tool];
@@ -136,7 +147,7 @@ function groundArgs(tool: ToolName, args: Record<string, unknown>, input: string
       const own = stripCommand(input);
       const useOwn = own !== '' && (!isGrounded(snapped, input) || (VERBATIM.has(tool) && own !== input.trim()));
       out[key] = useOwn ? own.slice(0, TOOLS[tool].schema.properties[key]!.maxLength) : snapped;
-    } else out[key] = snapped;
+    } else out[key] = tool === 'note_search' ? searchTopic(isGrounded(snapped, input) ? snapped : input) : snapped;
     if (!isGrounded(out[key] as string, input)) throw new Error(`${key} kullanıcının söylediğine dayanmıyor`);
   }
   return out;

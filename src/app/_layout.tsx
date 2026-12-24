@@ -3,6 +3,7 @@ import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect, useState } from 'react';
 import { View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { getApp, type App } from '../services/app';
 import { AppProvider } from '../ui/hooks';
 import { Icon } from '../ui/icons';
@@ -20,6 +21,7 @@ const TABS = [
 ] as const;
 
 export default function Layout() {
+  const insets = useSafeAreaInsets();
   const [app, setApp] = useState<App | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [attempt, setAttempt] = useState(0);
@@ -49,7 +51,8 @@ export default function Layout() {
           sceneStyle: { backgroundColor: C.bg },
           tabBarActiveTintColor: C.red,
           tabBarInactiveTintColor: C.dim,
-          tabBarStyle: { backgroundColor: C.panel, borderTopColor: C.line },
+          tabBarStyle: { backgroundColor: C.panel, borderTopColor: C.line, height: 58 + insets.bottom },
+          tabBarLabelStyle: { fontSize: 11, lineHeight: 17 },
           tabBarHideOnKeyboard: true,
         }}
       >

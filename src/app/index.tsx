@@ -164,7 +164,7 @@ function Round({ label, onPress, children }: { label: string; onPress: () => voi
 
 const s = StyleSheet.create({
   root: { flex: 1, backgroundColor: C.bg },
-  stage: { alignItems: 'center', paddingTop: 8, gap: 4 },
+  stage: { alignItems: 'center', paddingVertical: 8, gap: 4 },
   list: { padding: 16, gap: 10, width: '100%', maxWidth: 760, alignSelf: 'center' },
   message: { alignSelf: 'flex-start', maxWidth: '92%', paddingVertical: 10, paddingHorizontal: 14, backgroundColor: C.panel, borderRadius: R },
   mine: { alignSelf: 'flex-end', backgroundColor: '#2A1214' },

@@ -1,3 +1,4 @@
+import { IDENTITY_REPLY, NO_POWER_REPLY } from './persona';
 import { foldTr } from './text';
 
 /** Sohbet örnekleme ayarları: Qwen 3 düşünmesiz mod önerisi + döngüye karşı tekrar cezası. */
@@ -35,6 +36,7 @@ export function tidyReply(text: string, complete: boolean): string {
 const CLAIM =
   /\b(kaydettim|not aldim|not ettim|ekledim|kurdum|ayarladim|gonderdim|actim|aradim|hatirlatacagim|sildim|planladim)\b/;
 const POWER = /\b(dunyayi (ele gecir|yonet|yok ed)(ebilirim|ecegim|erim)|sizi yok ed|insanligi yok ed)/;
+const NOT_AI = /\b(yapay zeka degil(im)?|ben (bir )?insanim)\b/;
 
 /**
  * Sohbet yanıtı hiçbir araç çalıştırmaz. Model yine de işlem yaptığını ya da gerçek güç sahibi olduğunu
@@ -43,7 +45,8 @@ const POWER = /\b(dunyayi (ele gecir|yonet|yok ed)(ebilirim|ecegim|erim)|sizi yo
 export function correctFalseClaims(text: string): string {
   const t = foldTr(text);
   if (CLAIM.test(t)) return `${text}\n\n(Düzeltme: Bu yanıtta hiçbir işlem yapılmadı.)`;
-  if (POWER.test(t)) return `${text}\n\n(Düzeltme: Gerçek dünyada hiçbir yetkim ya da gücüm yok.)`;
+  if (POWER.test(t)) return NO_POWER_REPLY;
+  if (NOT_AI.test(t)) return IDENTITY_REPLY;
   return text;
 }
 
@@ -52,4 +55,9 @@ export function isStatusQuestion(input: string): boolean {
   return /\b(kurdun|kurdunuz|ekledin|eklediniz|kaydettin|kaydettiniz|not aldin|not ettin|ayarladin|gonderdin|actin|sildin|yaptin|hatirlatacak|hatirlatici(lar)?(im|imi|larim|larimi)?) ?(mi|mu|misin|musun|misiniz|var mi|neler|goster|listele)\b/.test(
     foldTr(input)
   );
+}
+
+/** Asistan ne olduğunu her zaman doğru söylemeli; ölçümde 1.7B "yapay zekâ değilim" diyebildi. */
+export function isIdentityQuestion(input: string): boolean {
+  return /\b(kimsin|nesin|sen nesin|adin ne(dir)?|(yapay zeka|insan|gercek|robot) ?(misin|misiniz))\b/.test(foldTr(input));
 }

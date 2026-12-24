@@ -38,6 +38,10 @@ describe('planlama', () => {
     const r = await makePlan('Not al: süt bitti', answers('{"tools":["note_create"]}', '{"body":"Ankara gezisi"}'), { now });
     expect(r).toMatchObject({ plan: { steps: [{ args: { body: 'süt bitti' } }] } });
   });
+  test('bozuk arama sorgusu kullanıcının sözünden kurulur', async () => {
+    const r = await makePlan('Notlarımda toplantı hakkında ne var, bul', answers('{"tools":["note_search"]}', '{"query":"topnotu"}'), { now });
+    expect(r).toMatchObject({ plan: { steps: [{ args: { query: 'toplantı' } }] } });
+  });
   test('model yanlış uygulama seçemez', async () => {
     const r = await makePlan("YouTube'da belgesel aç", answers('{"tools":["app_open"]}', '{"app":"harita","query":"belgesel"}'), { now });
     expect(r.kind).toBe('invalid');
