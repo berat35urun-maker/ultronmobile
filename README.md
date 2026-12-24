@@ -9,8 +9,8 @@ Android ve iOS için, dil modeli, ses tanıma ve konuşma sentezi **telefonun i�
 | Özellik | Masaüstünde doğrulanan | Android cihaz | iOS cihaz |
 |---|---|---|---|
 | TypeScript, lint, 76 birim/entegrasyon testi | ✅ | – | – |
-| Android sürüm APK'sı (arm64) | @@APK@@ | ⬜ kurulup çalıştırılmadı | – |
-| iOS derlemesi | – | – | ⬜ **hiç derlenmedi** (macOS/Xcode yoktu) |
+| Android sürüm APK'sı (arm64) | ✅ derlendi (95 MB, imza ve 16 KB hizalama denetlendi); x86_64 derlenmedi | ⬜ kurulup çalıştırılmadı | – |
+| iOS derlemesi | yalnızca JS paketi ve proje üretimi ✅ | – | ⬜ **hiç derlenmedi** (macOS/Xcode yoktu) |
 | Planlayıcı ve kişilik, gerçek Qwen 3 `.pte` ile | ✅ (aşağıda) | ⬜ | ⬜ |
 | Piper Türkçe sentez ve ses efekti | ✅ | ⬜ | ⬜ |
 | Whisper Türkçe tanıma (sentetik ses) | ✅ kısmen: kısa cümlelerde hatalar var | ⬜ | ⬜ |
