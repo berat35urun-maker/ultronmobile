@@ -1,0 +1,12 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+  <!-- Linking.canOpenURL için paket görünürlüğü: yalnızca src/core/tools.ts içindeki izinli şemalar. -->
+  <queries>
+    <intent><action android:name="android.intent.action.VIEW" /><data android:scheme="https" /></intent>
+    <intent><action android:name="android.intent.action.VIEW" /><data android:scheme="geo" /></intent>
+    <intent><action android:name="android.intent.action.VIEW" /><data android:scheme="sms" /></intent>
+    <intent><action android:name="android.intent.action.VIEW" /><data android:scheme="tel" /></intent>
+    <intent><action android:name="android.intent.action.VIEW" /><data android:scheme="mailto" /></intent>
+    <intent><action android:name="android.intent.action.VIEW" /><data android:scheme="whatsapp" /></intent>
+    <intent><action android:name="android.intent.action.VIEW" /><data android:scheme="spotify" /></intent>
+  </queries>
+</manifest>
